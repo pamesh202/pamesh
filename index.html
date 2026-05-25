@@ -217,6 +217,10 @@
     </footer>
 
     <script>
+        // Cache window dimensions globally to avoid layout thrashing
+        let winWidth = window.innerWidth;
+        let winHeight = window.innerHeight;
+
         // Three.js
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
@@ -242,7 +246,7 @@
         const dot = document.getElementById('cursor');
         const aura = document.getElementById('cursor-aura');
         window.addEventListener('mousemove', (e) => {
-            if(dot && window.innerWidth >= 1024) {
+            if(dot && winWidth >= 1024) {
                 dot.style.left = e.clientX + 'px';
                 dot.style.top = e.clientY + 'px';
                 setTimeout(() => {
@@ -254,13 +258,30 @@
 
         // Education Parallax & Scroll Reveal
         const eduItems = document.querySelectorAll('.edu-item');
+        const eduElements = Array.from(eduItems).map(item => ({
+            el: item,
+            speed: parseFloat(item.getAttribute('data-speed'))
+        }));
+
+        let parallaxX = 0;
+        let parallaxY = 0;
+        let isParallaxTicking = false;
+
         document.addEventListener('mousemove', (e) => {
-            const x = (window.innerWidth / 2 - e.pageX) / 25;
-            const y = (window.innerHeight / 2 - e.pageY) / 25;
-            eduItems.forEach(item => {
-                const speed = item.getAttribute('data-speed');
-                item.style.transform = `translateX(${x * speed}px) translateY(${y * speed}px)`;
-            });
+            parallaxX = e.pageX;
+            parallaxY = e.pageY;
+
+            if (!isParallaxTicking) {
+                window.requestAnimationFrame(() => {
+                    const x = (winWidth / 2 - parallaxX) / 25;
+                    const y = (winHeight / 2 - parallaxY) / 25;
+                    eduElements.forEach(item => {
+                        item.el.style.transform = `translateX(${x * item.speed}px) translateY(${y * item.speed}px)`;
+                    });
+                    isParallaxTicking = false;
+                });
+                isParallaxTicking = true;
+            }
         });
 
         gsap.registerPlugin(ScrollTrigger);
@@ -272,9 +293,12 @@
         });
 
         window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
+            winWidth = window.innerWidth;
+            winHeight = window.innerHeight;
+
+            camera.aspect = winWidth / winHeight;
             camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(winWidth, winHeight);
         });
     </script>
 </body>
