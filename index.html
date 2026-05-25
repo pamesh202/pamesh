@@ -31,11 +31,11 @@
         }
 
         #cursor {
-            position: fixed; width: 10px; height: 10px; background: var(--accent-1);
+            position: fixed; top: 0; left: 0; width: 10px; height: 10px; background: var(--accent-1);
             border-radius: 50%; pointer-events: none; z-index: 10000; display: none;
         }
         #cursor-aura {
-            position: fixed; width: 35px; height: 35px; border: 1px solid var(--accent-1);
+            position: fixed; top: 0; left: 0; width: 35px; height: 35px; border: 1px solid var(--accent-1);
             border-radius: 50%; pointer-events: none; z-index: 9999; display: none;
             transition: transform 0.15s ease-out;
         }
@@ -217,11 +217,14 @@
     </footer>
 
     <script>
+        let cachedInnerWidth = window.innerWidth;
+        let cachedInnerHeight = window.innerHeight;
+
         // Three.js
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const camera = new THREE.PerspectiveCamera(75, cachedInnerWidth/cachedInnerHeight, 0.1, 1000);
         const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('webgl-bg'), alpha: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setSize(cachedInnerWidth, cachedInnerHeight);
         const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
         const material = new THREE.MeshPhongMaterial({ color: 0x00f3ff, wireframe: true });
         const torusKnot = new THREE.Mesh(geometry, material);
@@ -242,21 +245,17 @@
         const dot = document.getElementById('cursor');
         const aura = document.getElementById('cursor-aura');
         window.addEventListener('mousemove', (e) => {
-            if(dot && window.innerWidth >= 1024) {
-                dot.style.left = e.clientX + 'px';
-                dot.style.top = e.clientY + 'px';
-                setTimeout(() => {
-                    aura.style.left = e.clientX - 12 + 'px';
-                    aura.style.top = e.clientY - 12 + 'px';
-                }, 40);
+            if(dot && cachedInnerWidth >= 1024) {
+                dot.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+                aura.style.transform = `translate(${e.clientX - 12}px, ${e.clientY - 12}px)`;
             }
         });
 
         // Education Parallax & Scroll Reveal
         const eduItems = document.querySelectorAll('.edu-item');
         document.addEventListener('mousemove', (e) => {
-            const x = (window.innerWidth / 2 - e.pageX) / 25;
-            const y = (window.innerHeight / 2 - e.pageY) / 25;
+            const x = (cachedInnerWidth / 2 - e.pageX) / 25;
+            const y = (cachedInnerHeight / 2 - e.pageY) / 25;
             eduItems.forEach(item => {
                 const speed = item.getAttribute('data-speed');
                 item.style.transform = `translateX(${x * speed}px) translateY(${y * speed}px)`;
@@ -272,9 +271,11 @@
         });
 
         window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
+            cachedInnerWidth = window.innerWidth;
+            cachedInnerHeight = window.innerHeight;
+            camera.aspect = cachedInnerWidth / cachedInnerHeight;
             camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(cachedInnerWidth, cachedInnerHeight);
         });
     </script>
 </body>
