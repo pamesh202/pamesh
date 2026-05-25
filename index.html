@@ -253,14 +253,31 @@
         });
 
         // Education Parallax & Scroll Reveal
-        const eduItems = document.querySelectorAll('.edu-item');
+        let winHalfWidth = window.innerWidth / 2;
+        let winHalfHeight = window.innerHeight / 2;
+
+        const eduItems = Array.from(document.querySelectorAll('.edu-item')).map(item => ({
+            el: item,
+            speed: parseFloat(item.getAttribute('data-speed')) || 0
+        }));
+
+        let rAFParallax = null;
+        let mouseX = 0;
+        let mouseY = 0;
+
         document.addEventListener('mousemove', (e) => {
-            const x = (window.innerWidth / 2 - e.pageX) / 25;
-            const y = (window.innerHeight / 2 - e.pageY) / 25;
-            eduItems.forEach(item => {
-                const speed = item.getAttribute('data-speed');
-                item.style.transform = `translateX(${x * speed}px) translateY(${y * speed}px)`;
-            });
+            mouseX = e.pageX;
+            mouseY = e.pageY;
+            if (!rAFParallax) {
+                rAFParallax = requestAnimationFrame(() => {
+                    const x = (winHalfWidth - mouseX) / 25;
+                    const y = (winHalfHeight - mouseY) / 25;
+                    eduItems.forEach(item => {
+                        item.el.style.transform = `translateX(${x * item.speed}px) translateY(${y * item.speed}px)`;
+                    });
+                    rAFParallax = null;
+                });
+            }
         });
 
         gsap.registerPlugin(ScrollTrigger);
@@ -272,6 +289,8 @@
         });
 
         window.addEventListener('resize', () => {
+            winHalfWidth = window.innerWidth / 2;
+            winHalfHeight = window.innerHeight / 2;
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
