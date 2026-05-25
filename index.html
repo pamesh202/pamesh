@@ -238,11 +238,23 @@
         }
         animate();
 
+        // Cache window dimensions
+        let cachedInnerWidth = window.innerWidth;
+        let cachedInnerHeight = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            cachedInnerWidth = window.innerWidth;
+            cachedInnerHeight = window.innerHeight;
+            camera.aspect = cachedInnerWidth / cachedInnerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(cachedInnerWidth, cachedInnerHeight);
+        });
+
         // Cursor
         const dot = document.getElementById('cursor');
         const aura = document.getElementById('cursor-aura');
         window.addEventListener('mousemove', (e) => {
-            if(dot && window.innerWidth >= 1024) {
+            if(dot && cachedInnerWidth >= 1024) {
                 dot.style.left = e.clientX + 'px';
                 dot.style.top = e.clientY + 'px';
                 setTimeout(() => {
@@ -255,8 +267,8 @@
         // Education Parallax & Scroll Reveal
         const eduItems = document.querySelectorAll('.edu-item');
         document.addEventListener('mousemove', (e) => {
-            const x = (window.innerWidth / 2 - e.pageX) / 25;
-            const y = (window.innerHeight / 2 - e.pageY) / 25;
+            const x = (cachedInnerWidth / 2 - e.pageX) / 25;
+            const y = (cachedInnerHeight / 2 - e.pageY) / 25;
             eduItems.forEach(item => {
                 const speed = item.getAttribute('data-speed');
                 item.style.transform = `translateX(${x * speed}px) translateY(${y * speed}px)`;
@@ -271,11 +283,7 @@
             });
         });
 
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
+
     </script>
 </body>
 
