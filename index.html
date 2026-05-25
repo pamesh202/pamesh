@@ -254,13 +254,40 @@
 
         // Education Parallax & Scroll Reveal
         const eduItems = document.querySelectorAll('.edu-item');
-        document.addEventListener('mousemove', (e) => {
-            const x = (window.innerWidth / 2 - e.pageX) / 25;
-            const y = (window.innerHeight / 2 - e.pageY) / 25;
-            eduItems.forEach(item => {
-                const speed = item.getAttribute('data-speed');
+
+        // Cache variables to avoid repeated DOM reads
+        let winWidth = window.innerWidth;
+        let winHeight = window.innerHeight;
+        window.addEventListener('resize', () => {
+            winWidth = window.innerWidth;
+            winHeight = window.innerHeight;
+        });
+
+        // Pre-read data-speed attributes
+        const eduItemSpeeds = Array.from(eduItems).map(item => item.getAttribute('data-speed'));
+
+        let rafId = null;
+        let targetX = 0;
+        let targetY = 0;
+        let isMouseMoving = false;
+
+        function updateEduParallax() {
+            const x = (winWidth / 2 - targetX) / 25;
+            const y = (winHeight / 2 - targetY) / 25;
+            eduItems.forEach((item, index) => {
+                const speed = eduItemSpeeds[index];
                 item.style.transform = `translateX(${x * speed}px) translateY(${y * speed}px)`;
             });
+            isMouseMoving = false;
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            targetX = e.pageX;
+            targetY = e.pageY;
+            if (!isMouseMoving) {
+                isMouseMoving = true;
+                rafId = requestAnimationFrame(updateEduParallax);
+            }
         });
 
         gsap.registerPlugin(ScrollTrigger);
