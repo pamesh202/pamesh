@@ -219,9 +219,11 @@
     <script>
         // Three.js
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        let cachedInnerWidth = window.innerWidth;
+        let cachedInnerHeight = window.innerHeight;
+        const camera = new THREE.PerspectiveCamera(75, cachedInnerWidth/cachedInnerHeight, 0.1, 1000);
         const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('webgl-bg'), alpha: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setSize(cachedInnerWidth, cachedInnerHeight);
         const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
         const material = new THREE.MeshPhongMaterial({ color: 0x00f3ff, wireframe: true });
         const torusKnot = new THREE.Mesh(geometry, material);
@@ -238,29 +240,65 @@
         }
         animate();
 
-        // Cursor
+        // Cursor and Education Parallax state variables
         const dot = document.getElementById('cursor');
         const aura = document.getElementById('cursor-aura');
-        window.addEventListener('mousemove', (e) => {
-            if(dot && window.innerWidth >= 1024) {
-                dot.style.left = e.clientX + 'px';
-                dot.style.top = e.clientY + 'px';
-                setTimeout(() => {
-                    aura.style.left = e.clientX - 12 + 'px';
-                    aura.style.top = e.clientY - 12 + 'px';
-                }, 40);
-            }
-        });
-
-        // Education Parallax & Scroll Reveal
         const eduItems = document.querySelectorAll('.edu-item');
-        document.addEventListener('mousemove', (e) => {
-            const x = (window.innerWidth / 2 - e.pageX) / 25;
-            const y = (window.innerHeight / 2 - e.pageY) / 25;
+
+        let mouseX = 0;
+        let mouseY = 0;
+        let auraX = 0;
+        let auraY = 0;
+        let pageX = 0;
+        let pageY = 0;
+        let rafId = null;
+        let isMoving = false;
+
+        function updateDOM() {
+            // Update Cursor
+            if(dot && cachedInnerWidth >= 1024) {
+                dot.style.left = mouseX + 'px';
+                dot.style.top = mouseY + 'px';
+
+                // Emulate lag effect using linear interpolation
+                auraX += (mouseX - auraX) * 0.2;
+                auraY += (mouseY - auraY) * 0.2;
+
+                aura.style.left = (auraX - 12) + 'px';
+                aura.style.top = (auraY - 12) + 'px';
+
+                // Continue animating if the aura hasn't caught up to the mouse yet
+                if (Math.abs(mouseX - auraX) > 0.5 || Math.abs(mouseY - auraY) > 0.5) {
+                    isMoving = true;
+                } else {
+                    isMoving = false;
+                }
+            }
+
+            // Update Education Parallax
+            const x = (cachedInnerWidth / 2 - pageX) / 25;
+            const y = (cachedInnerHeight / 2 - pageY) / 25;
             eduItems.forEach(item => {
                 const speed = item.getAttribute('data-speed');
                 item.style.transform = `translateX(${x * speed}px) translateY(${y * speed}px)`;
             });
+
+            if (isMoving) {
+                rafId = requestAnimationFrame(updateDOM);
+            } else {
+                rafId = null;
+            }
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            pageX = e.pageX;
+            pageY = e.pageY;
+
+            if (!rafId) {
+                rafId = requestAnimationFrame(updateDOM);
+            }
         });
 
         gsap.registerPlugin(ScrollTrigger);
@@ -272,9 +310,11 @@
         });
 
         window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
+            cachedInnerWidth = window.innerWidth;
+            cachedInnerHeight = window.innerHeight;
+            camera.aspect = cachedInnerWidth / cachedInnerHeight;
             camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(cachedInnerWidth, cachedInnerHeight);
         });
     </script>
 </body>
