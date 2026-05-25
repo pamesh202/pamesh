@@ -1,0 +1,24 @@
+{
+  "name": "physics-poetry",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "jest"
+  },
+  "description": "",
+  "main": "test.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pamesh202/pamesh.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/pamesh202/pamesh/issues"
+  },
+  "homepage": "https://github.com/pamesh202/pamesh#readme",
+  "devDependencies": {
+    "jest": "^30.4.2"
+  }
+}
